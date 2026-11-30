@@ -1,0 +1,104 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'AWS_REGION', defaultValue: 'us-east-1', description: 'AWS region to deploy resources')
+        booleanParam(name: 'DESTROY_INFRA', defaultValue: false, description: 'Set to true to destroy infrastructure instead of applying')
+    }
+
+    environment {
+        TF_VERSION = "1.16.3"
+        TF_DIR = "terraform"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'git@github.com:Venkateshan-G/Devops.git',
+                    credentialsId: 'github-ssh'
+            }
+        }
+
+
+        stage('Terraform Init') {
+            steps {
+                withAWS(credentials: 'aws-credentials', region: "${params.AWS_REGION}") {
+                    dir("${TF_DIR}") {
+                        sh 'terraform init'
+                    }
+                }
+            }
+        }
+
+        stage('Terraform Plan') {
+            steps {
+                withAWS(credentials: 'aws-credentials', region: "${params.AWS_REGION}") {
+                    dir("${TF_DIR}") {
+                        sh 'terraform plan -no-color -out=tfplan'
+                    }
+                }
+            }
+        }
+
+        stage('Approval') {
+            steps {
+                script {
+                    def userChoice = input(
+                        id: 'ApprovalInput',
+                        message: "Do you approve applying this Terraform plan in ${params.AWS_REGION}?",
+                        parameters: [
+                            choice(name: 'ACTION', choices: ['Apply', 'Abort'], description: 'Select an action')
+                        ]
+                    )
+        
+                    if (userChoice == 'Abort') {
+                        error("❌ User aborted the pipeline.")
+                    } else {
+                        echo "✅ User approved Terraform apply."
+                    }
+                }
+            }
+        }
+
+
+        stage('Terraform Apply or Destroy') {
+            steps {
+                withAWS(credentials: 'aws-credentials', region: "${params.AWS_REGION}") {
+                    dir("${TF_DIR}") {
+                        script {
+                            if (params.DESTROY_INFRA) {
+                                sh 'terraform destroy -auto-approve -no-color'
+                            } else {
+                                sh 'terraform apply -auto-approve -no-color tfplan'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Configure EC2 with Ansible') {
+            steps {
+                withAWS(credentials: 'aws-credentials', region: 'us-east-1') {
+                    dir("${TF_DIR}") {
+                        sh '''
+                        ansible-playbook -i aws_ec2.yml install_nginx.yml \
+                          --extra-vars "ansible_user=ec2-user"
+                        '''
+                    }
+                }
+            }
+        }
+
+    }
+
+    post {
+        success {
+            echo "✅ Infrastructure deployed successfully with Terraform!"
+        }
+        failure {
+            echo "❌ Terraform deployment failed. Check logs."
+        }
+    }
+}
