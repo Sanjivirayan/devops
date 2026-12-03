@@ -1,0 +1,13 @@
+# Terraform generated files
+**/.terraform/
+*.tfstate
+*.tfstate.*
+terraform.exe
+
+# Sensitive files
+*.pem
+*.key
+
+# Local environment
+.terraformrc
+terraform.rc
