@@ -1,16 +1,27 @@
+
 {
     "Version": "2012-10-17",
     "Statement": [
         {
+            "Sid": "TerraformStateBucketAccess",
             "Effect": "Allow",
             "Action": [
-                "s3:ListBucket",
-                "s3:GetObject",
-                "s3:PutObject"
+                "s3:ListBucket"
             ],
             "Resource": [
-                "arn:aws:s3:::test-terraform-venkat",
-                "arn:aws:s3:::test-terraform-venkat/*"
+                "arn:aws:s3:::sanjivee-jenkins-terraform-state-2026"
+            ]
+        },
+        {
+            "Sid": "TerraformStateObjectAccess",
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject"
+            ],
+            "Resource": [
+                "arn:aws:s3:::sanjivee-jenkins-terraform-state-2026/*"
             ]
         }
     ]
