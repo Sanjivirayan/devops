@@ -12,6 +12,7 @@ pipeline {
             defaultValue: 'us-east-1',
             description: 'AWS region to deploy resources'
         )
+
         booleanParam(
             name: 'DESTROY_INFRA',
             defaultValue: false,
@@ -31,9 +32,26 @@ pipeline {
             }
         }
 
+        stage('Verify AWS Identity') {
+            steps {
+                withAWS(
+                    credentials: 'aws-credentials',
+                    region: "${params.AWS_REGION}"
+                ) {
+                    sh '''
+                        echo "Checking Jenkins AWS identity..."
+                        aws sts get-caller-identity
+                    '''
+                }
+            }
+        }
+
         stage('Terraform Init') {
             steps {
-                withAWS(credentials: 'aws-credentials', region: "${params.AWS_REGION}") {
+                withAWS(
+                    credentials: 'aws-credentials',
+                    region: "${params.AWS_REGION}"
+                ) {
                     dir("${TF_DIR}") {
                         sh 'terraform init'
                     }
@@ -46,7 +64,10 @@ pipeline {
                 expression { !params.DESTROY_INFRA }
             }
             steps {
-                withAWS(credentials: 'aws-credentials', region: "${params.AWS_REGION}") {
+                withAWS(
+                    credentials: 'aws-credentials',
+                    region: "${params.AWS_REGION}"
+                ) {
                     dir("${TF_DIR}") {
                         sh 'terraform plan -no-color -out=tfplan'
                     }
@@ -81,7 +102,10 @@ pipeline {
 
         stage('Terraform Apply or Destroy') {
             steps {
-                withAWS(credentials: 'aws-credentials', region: "${params.AWS_REGION}") {
+                withAWS(
+                    credentials: 'aws-credentials',
+                    region: "${params.AWS_REGION}"
+                ) {
                     dir("${TF_DIR}") {
                         script {
                             if (params.DESTROY_INFRA) {
@@ -89,6 +113,7 @@ pipeline {
                                     message: 'Confirm destruction of AWS infrastructure?',
                                     ok: 'Confirm Destroy'
                                 )
+
                                 sh 'terraform destroy -auto-approve -no-color'
                             } else {
                                 sh 'terraform apply -auto-approve -no-color tfplan'
@@ -104,7 +129,10 @@ pipeline {
                 expression { !params.DESTROY_INFRA }
             }
             steps {
-                withAWS(credentials: 'aws-credentials', region: "${params.AWS_REGION}") {
+                withAWS(
+                    credentials: 'aws-credentials',
+                    region: "${params.AWS_REGION}"
+                ) {
                     dir("${TF_DIR}") {
                         sh '''
                             ansible-playbook -i aws_ec2.yml install_nginx.yml \
@@ -120,6 +148,7 @@ pipeline {
         success {
             echo "Infrastructure pipeline completed successfully!"
         }
+
         failure {
             echo "Infrastructure pipeline failed. Check the console output."
         }
