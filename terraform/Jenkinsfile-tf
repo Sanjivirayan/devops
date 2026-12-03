@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout(true)
+    }
+
     parameters {
         string(
             name: 'AWS_REGION',
@@ -23,9 +27,7 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                git branch: 'main',
-                    url: 'git@github.com:Sanjivirayan/devops.git',
-                    credentialsId: 'github-ssh'
+                checkout scm
             }
         }
 
@@ -119,7 +121,7 @@ pipeline {
             echo "Infrastructure pipeline completed successfully!"
         }
         failure {
-            echo "Terraform deployment failed. Check logs."
+            echo "Infrastructure pipeline failed. Check the console output."
         }
     }
 }
