@@ -135,9 +135,9 @@ pipeline {
                 ) {
                     dir("${TF_DIR}") {
                         sh '''
-                            ansible-playbook -i aws_ec2.yml install_nginx.yml \
-                              --extra-vars "ansible_user=ec2-user"
-                        '''
+    ansible-playbook -i ansible/aws_ec2.yml ansible/install_nginx.yml \
+      --extra-vars "ansible_user=ec2-user"
+'''
                     }
                 }
             }
