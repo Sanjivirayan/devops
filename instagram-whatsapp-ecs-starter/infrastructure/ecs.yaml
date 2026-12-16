@@ -75,37 +75,30 @@ Resources:
       GroupDescription: Allow HTTP website traffic
       VpcId: !Ref SocialAppsVPC
       SecurityGroupIngress:
+        - IpProtocol: tcp
           FromPort: 80
-
           ToPort: 80
           CidrIp: 0.0.0.0/0
 
-
   # ECS cluster
   SocialAppsCluster:
-
     Type: AWS::ECS::Cluster
-
     Properties:
       ClusterName: social-apps-cluster
-
 
   # ECS task execution role
   ECSTaskExecutionRole:
     Type: AWS::IAM::Role
     Properties:
-
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
           - Effect: Allow
             Principal:
-
               Service: ecs-tasks.amazonaws.com
             Action: sts:AssumeRole
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
-
 
   # Instagram task definition
   InstagramTaskDefinition:
@@ -122,7 +115,6 @@ Resources:
         - Name: instagram-container
           Image: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/social-web-apps:instagram-latest'
           Essential: true
-
           PortMappings:
             - ContainerPort: 80
               Protocol: tcp
@@ -192,11 +184,13 @@ Resources:
 
 Outputs:
   ECSClusterName:
+    Description: ECS Cluster Name
     Value: !Ref SocialAppsCluster
 
   InstagramServiceName:
+    Description: Instagram ECS Service Name
     Value: !GetAtt InstagramService.Name
 
   WhatsAppServiceName:
+    Description: WhatsApp ECS Service Name
     Value: !GetAtt WhatsAppService.Name
-
