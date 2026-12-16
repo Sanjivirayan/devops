@@ -1,0 +1,22 @@
+version: 0.2
+phases:
+  pre_build:
+    commands:
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - REGION=${AWS_DEFAULT_REGION}
+      - ECR_URI=$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/social-web-apps
+      - aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com
+  build:
+    commands:
+      - docker build -t $ECR_URI:instagram-$CODEBUILD_RESOLVED_SOURCE_VERSION ./instagram
+      - docker build -t $ECR_URI:whatsapp-$CODEBUILD_RESOLVED_SOURCE_VERSION ./whatsapp
+      - docker push $ECR_URI:instagram-$CODEBUILD_RESOLVED_SOURCE_VERSION
+      - docker push $ECR_URI:whatsapp-$CODEBUILD_RESOLVED_SOURCE_VERSION
+  post_build:
+    commands:
+      - printf '[{"name":"instagram-container","imageUri":"%s"}]' "$ECR_URI:instagram-$CODEBUILD_RESOLVED_SOURCE_VERSION" > imagedefinitions-instagram.json
+      - printf '[{"name":"whatsapp-container","imageUri":"%s"}]' "$ECR_URI:whatsapp-$CODEBUILD_RESOLVED_SOURCE_VERSION" > imagedefinitions-whatsapp.json
+artifacts:
+  files:
+    - imagedefinitions-instagram.json
+    - imagedefinitions-whatsapp.json
