@@ -1,0 +1,22 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Create ECR repository for Instagram and WhatsApp Docker images
+
+Resources:
+  SocialAppsRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: social-web-apps
+      ImageTagMutability: MUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      EmptyOnDelete: true
+
+Outputs:
+  ECRRepositoryName:
+    Description: ECR repository name
+    Value: !Ref SocialAppsRepository
+
+  ECRRepositoryUri:
+    Description: ECR repository URI
+    Value: !GetAtt SocialAppsRepository.RepositoryUri
