@@ -1,4 +1,3 @@
-
 version: 0.2
 
 phases:
@@ -11,14 +10,13 @@ phases:
 
   build:
     commands:
-      - echo Building Instagram image
-      - docker build -t $ECR_URI:instagram-latest ./instagram-whatsapp-ecs-starter/instagram
-      - echo Building WhatsApp image
-      - docker build -t $ECR_URI:whatsapp-latest ./instagram-whatsapp-ecs-starter/whatsapp
+      - echo Building Instagram image v1
+      - docker build -t $ECR_URI:instagram-v1 ./instagram-whatsapp-ecs-starter/instagram
+      - echo Building WhatsApp image v1
+      - docker build -t $ECR_URI:whatsapp-v1 ./instagram-whatsapp-ecs-starter/whatsapp
 
   post_build:
     commands:
-      - docker push $ECR_URI:instagram-latest
-      - docker push $ECR_URI:whatsapp-latest
-      - echo Both images pushed successfully
-
+      - docker push $ECR_URI:instagram-v1
+      - docker push $ECR_URI:whatsapp-v1
+      - echo Both v1 images pushed successfully
